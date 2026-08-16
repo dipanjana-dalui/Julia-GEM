@@ -1,11 +1,11 @@
 """
 
 Here we provide a standalone validation for two major function,
-    draw_new_trait and pick_indiv.
+   (1) draw_new_trait, and (2) pick_indiv.
 These are important functions as they handle the heritability and 
 the coefficient of variation respectively.
 
-Using a scratch example first: 
+(1) Validation for heritability
 Instead of running the full Gillespie simulation loop, this builds a small
 dummy population directly, calls draw_new_traits many times across a range
 of parent trait values and heritability (h2) settings, logs every call to a
@@ -19,21 +19,18 @@ What to expect if draw_new_traits is working correctly:
   - h2 = 1.0  -> offspring trait tracks the parent's trait almost exactly (black dashed y=x line)
   - h2 in between -> offspring trait is a blend of the two, with more scatter
 
-
-What to expect if pick_indiv is working correctly:
-  - as the CV increases, the distrubution of the parameters should be wider.
-
 """
 
+Random.seed!(42)
 using DataFrames, Statistics, Random, Distributions, Plots
 
-include("src/functions/DrawNewTrait.jl")
-  
+# ============================================================== #
+#                   Narrow Sense Heritability
+# ============================================================== #
 
-# ============================================================== #
-#  Build a small example population for any one state
-# ============================================================== #
-Random.seed!(42)
+
+# adjust according to your acticve environment
+include("src/functions/DrawNewTrait.jl")
 
 no_param   = 1
 no_columns = 3
@@ -48,7 +45,6 @@ pop_mean_true = mean(pop_traits)
 
 println("dummy population trait mean: ", round(pop_mean_true, digits=2))
 
- 
  
 h2_values            = 0.0:0.25:1.0
 parent_trait_values  = 0.2 .+ 0.15 .* rand(100)     # range of possible dummy parent phenotypes values
@@ -91,15 +87,19 @@ end
 
 display(plt_h)
 
-
 Plots.savefig(plt_h, "drawnewtrait_valid.svg")
 
+"""
+(2) Validation for coefficient of variation.
+Here, we start with the same normal distribition, and sample 100,000 points for 
+each varying cv value.  
+What to expect if pick_indiv is working correctly:
+  - as the CV increases, the distrubution should get wider. 
+"""
 #========================================================================#
-# 			Pick individual validation
+# 			            Pick Individual
 #========================================================================#
 include("src/functions/PickIndiv.jl")  
-
-Random.seed!(42)
 
 x_mean = 0.30    # target mean
 x_std  = 0.03    # target std deviation
