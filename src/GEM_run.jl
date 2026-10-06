@@ -12,12 +12,12 @@ include("functions/Packages.jl")
 # load model definition file for corresponding model 
 include("bdLM_model_definition.jl") 
 
-include("2spp_model_definition.jl") 
+#include("2spp_model_definition.jl") 
 
 # load model configuration for corresponding model
 include("bdLM_model_config.jl")
 
-include("2spp_model_config.jl")
+#include("2spp_model_config.jl")
 
 # load all functions 
 include("functions/GEM_functions.jl")
@@ -58,7 +58,10 @@ trait_dat.var
 
 # pop_plot(pop data, stateID)
 p = pop_plot(pop_data=run_sim.pop_df, stateID= 1, add_mean=true)
-save("population_plot.svg", p)
+
+
+
+CSV.write("GEM_pop_data_for_ODE_vald.csv", pop_dat )
 
 # trait_plot(mean, var, stateID, "trait name")
 t = trait_plot(mediandf=trait_dat.median, vardf=trait_dat.var, 

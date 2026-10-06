@@ -32,6 +32,7 @@ d_min_sigma = 0.0
 
 # density dependence of birth
 b_s_mu = 0.0012
+#b_s_mu = 1e-5
 b_s_sigma = 0.0
 
 # density dependence of death
@@ -72,9 +73,9 @@ no_columns = no_param + 1 + size(state_geno_match, 2) # do not edit
 
 # ===================================================================
 # simulation design choices
-GEM_ver = ["ver1", "ver2", "ver3", "ver4"] # number of GEM versions
+GEM_ver = ["ver1"]#, "ver2", "ver3", "ver4"] # number of GEM versions
 # nrow: state; ncol  = GEM ver
-h2 = [ 0.0 0.2 0.2 0.2 ] # narrow sense heritability
+h2 = [ 0.0 ]# 0.0] 0.0 0.0 ] # narrow sense heritability
 # cv = array{state ID, length(param), GEM ver}
 """
 Note: The first stack is for GEM ver 1; typically reserved for "no-evolution". All elements are set to 0.0
@@ -84,15 +85,15 @@ You can mirror the dimensions of state_parameter_match matrix defined above.
 0 -> n/a for this state
 """
 cv = cat([ 0.0 0.0 0.0 0.0], #ver 1
-         [ 0.2 0.0 0.0 0.0], #ver 2
-         [ 0.0 0.2 0.0 0.0], #ver 3
-         [ 0.2 0.2 0.0 0.0], #ver 4
+        # [ 0.0 0.0 0.0 0.0], #ver 2
+        # [ 0.0 0.0 0.0 0.0], #ver 3
+        # [ 0.0 0.0 0.0 0.0], #ver 4
            dims=3) 
 
 # =================================================================== 
 
 # replicate and time
-num_rep = 5 # number of replicates
+num_rep = 50 # number of replicates
 t_max = 50.0 # maximum time 
 min_time_step_to_store = 0.1 # time points when data is stored
 stand_time = range(0, t_max, step = min_time_step_to_store) # standadized number of time points across all runs (do not edit)

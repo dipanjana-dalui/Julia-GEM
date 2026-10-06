@@ -125,3 +125,4 @@ Plots.vline!(plt2, [x_mean], color=:black, linestyle=:dash, linewidth=2, label="
 display(plt2)
 
 Plots.savefig(plt2, "pickindiv_valid.svg")
+
