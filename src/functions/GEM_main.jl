@@ -42,6 +42,9 @@ function run_replicate(init_state::InitState,
         cv, 
         j)
         
+init_std = vcat([std(x_dist_init[x_dist_init[:,1].== s, 2:no_param+1], dims=1)
+                for s in 1:no_state]...)
+init_std = replace(init_std, NaN => 0.0) #guard for when only 1 indiv.  
         
     # Store initial state details
     extant_states = findall(N0 .!= 0)
@@ -89,7 +92,7 @@ function run_replicate(init_state::InitState,
             parent_traits = x_dist[Int(whosnext[state]), 2:no_columns] 
             #@show parent_traits   
                  """ Draw New Trait """     
-            new_trait = draw_new_trait(x_dist,parent_traits,h2,no_param,no_columns,state, j)
+            new_trait = draw_new_trait(x_dist,parent_traits,h2,no_param,no_columns,state, j, init_std)
                    
             new_trait_row = hcat(state, new_trait)
             new_trait_row = hcat(new_trait_row[1],new_trait_row[2][1],new_trait_row[2][2])
@@ -225,11 +228,11 @@ function GEM_sim(init_state::InitState,
     
     # turn the multidimensional output arrays into long dataframes
     pop_out = make_pop_df_long(sim_op, sim_par, dc) # population time series dataframe
-    trait_out = make_trait_df_long(sim_op, sim_par, dc, sim_map) # trait mean and var time seroes dataframes 
+    trait_out = make_trait_df_long(sim_op, sim_par, dc, sim_map) # trait median and var time seroes dataframes 
     #pop_out = make_pop_df_long(pop_stand_out_all, sim_par, dc)
-    #trait_out = make_trait_df_long((pop=pop_stand_out_all, trait_mean=x_stand_out_all, trait_var=x_var_stand_out_all), sim_par, dc, sim_map)
+    #trait_out = make_trait_df_long((pop=pop_stand_out_all, trait_median=x_stand_out_all, trait_var=x_var_stand_out_all), sim_par, dc, sim_map)
     
-    # trait_out has two dataframes that can be accessed with named tuples: trait_out.mean and trait_out.var 
+    # trait_out has two dataframes that can be accessed with named tuples: trait_out.median and trait_out.var 
 
     return (pop_df = pop_out, trait_df = trait_out)
 end
