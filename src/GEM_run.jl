@@ -1,12 +1,10 @@
 """ 
-This is the entru script.
+This is the entry script.
 This file provides the space to run your GEM model.
 Before you start, please go through README.txt
 """
 # run only once the first time
 # include("Install_Pkgs.jl")
-
-using Dates
 
 # load all required packages 
 include("functions/Packages.jl")

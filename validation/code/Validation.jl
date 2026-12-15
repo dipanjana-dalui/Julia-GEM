@@ -5,6 +5,9 @@ Here we provide a standalone validation for two major function,
 These are important functions as they handle the heritability and 
 the coefficient of variation respectively.
 
+II. Quantitative geneetics ESS and GEM results
+==================================================================
+
 (1) Validation for heritability
 dummy population directly, calls draw_new_traits many times across a range
 of parent trait values and heritability (h2) settings, logs every call to a
@@ -18,7 +21,7 @@ What to expect if draw_new_traits is working correctly:
   - h2 = 1.0  -> offspring trait tracks the parent's trait almost exactly (black dashed y=x line)
   - h2 in between -> offspring trait is a blend of the two, with more scatter
 
-II. ESS
+
 
 """
 
@@ -31,7 +34,7 @@ using DataFrames, Statistics, Random, Distributions, Plots
 
 
 # adjust according to your acticve environment
-include("/Users/dipanjanadalui/Documents/Work/UNL Postdoc Research /GEM/Julia-GEM/src/functions/DrawNewTrait.jl")
+# include("/Julia-GEM/src/functions/DrawNewTrait.jl")
 
 no_param   = 1
 no_columns = 3
@@ -92,17 +95,21 @@ display(plt_h)
 
 Plots.savefig(plt_h, "drawnewtrait_valid.svg")
 
+
+#========================================================================#
+# 			           I B Pick Individual
+#========================================================================#
 """
+==================================================================
 (2) Validation for coefficient of variation.
 Here, we start with the same normal distribition, and sample 100,000 points for 
 each varying cv value.  
 What to expect if pick_indiv is working correctly:
   - as the CV increases, the distrubution should get wider. 
+  ==================================================================
 """
-#========================================================================#
-# 			           I B Pick Individual
-#========================================================================#
-include("/Users/dipanjanadalui/Documents/Work/UNL Postdoc Research /GEM/Julia-GEM/src/functions/PickIndiv.jl")  
+
+# include("/Julia-GEM/src/functions/PickIndiv.jl")  
 
 x_mean = 0.30    # target mean
 x_std  = 0.03    # target std deviation
@@ -130,12 +137,22 @@ display(plt2)
 Plots.savefig(plt2, "pickindiv_valid.svg")
 
 #========================================================================#
-# 			           II ESS v GEM 
+# 			           II QG ESS v GEM 
 #========================================================================#
+"""
+==================================================================
+Compaing GEM output with quantitative genetics ESS (Delong and Cressler 2023)
 
+What to expect if pick_indiv is working correctly:
+  - The  
+  ==================================================================
+"""
 using  DataFrames
 
-# initial b_max and d_min at starting
+# check to see your slopes and carrying capacities line up with the
+# b_max_mu set in config.jl
+
+# initial b_max and d_min at t=0
 b_max = 1.8
 d_min = 0.3
 target_K = 40
@@ -143,32 +160,41 @@ target_K = 40
 bslope = (1.8 - 0.3)/(2*target_K)
 b_s = d_s = bslope
 
-
-tr_c = 0.3/1.8^2 # 0.09259
+# tradeoff_constant = d_min/(b_max)^2
+tr_c = 0.3/1.8^2 #or set = 0.09259 from DeLong and Cressler 2023 
 
 # ESS estimate
 b_max_avg = 1/(2*tr_c)
 
+# GEM requirements: run your GEM model with the above b_max and d_min as the 
+# variance of the starting trait distribution. 
+# You can also load the data as a .csv from a previous run.
+
 #mediandf = CSV.read("GEM_trait_median_data_for_ODE_vald.csv", DataFrame)
 #vardf = CSV.read("GEM_trait_var_data_for_ODE_vald.csv", DataFrame)
 
+# Load from environment if you just ran the GEM sim
 # dataframe for population time series
 pop_dat = run_sim.pop_df
 
 # 2 dataframes: mean and variance
 trait_dat = run_sim.trait_df
 
+# 3 create the median and variance dataframe 
 mediandf = trait_dat.median 
 vardf = trait_dat.var
 
+# choosing state 
 mediandf = mediandf[mediandf.state_ID .== 1, :]
 vardf = vardf[vardf.state_ID .== 1, :]
 
+# picking the right columns and trait ("b_max")
+# median
 mediantemp = mediandf[:, [:time, :rep, :GEM_ver]]
 mediantemp2 = mediandf[:,"b_max"]
 median2plot = hcat(mediantemp, mediantemp2)
 
-#grab the right var
+# variance
 vartemp2 = vardf[:,"b_max"]
 dftemp = hcat(median2plot, vartemp2, makeunique=true)
 rename!(dftemp, :x1 => :median, :x1_1 => :var)
@@ -187,7 +213,7 @@ end
 
     median_plot = data(df2plot) * mapping(
         :time,
-        :median,
+        :median, #this is the median of each b_max trajectory run
     #color = :rep,
         group = :rep => nonnumeric,
         row = :GEM_ver => nonnumeric
@@ -220,5 +246,5 @@ ref_line = mapping([b_max_avg]) * visual(HLines, color = :black, linestyle = :da
 tempplot = median_plot + var_plot + mean_band + mean_line + ref_line
 finalplot = draw(tempplot, axis=(xlabel="time", ylabel="median trait value"))
 
-
+# save plot
 save("b_max_GEM_ESS_n20.svg", finalplot)
